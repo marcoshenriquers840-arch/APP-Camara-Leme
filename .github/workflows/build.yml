@@ -1,5 +1,7 @@
 name: Gerar APK
 on: [push, workflow_dispatch]
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -13,6 +15,13 @@ jobs:
         run: base64 -d projeto.b64 > p.tgz && mkdir proj && tar xzf p.tgz -C proj
       - name: Compilar
         working-directory: proj
-        run: gradle assembleRelease --no-daemon
+        run: gradle assembleRelease --no-daemon && cp app/build/outputs/apk/release/app-release.apk ../CamaraLeme.apk
       - uses: actions/upload-artifact@v4
-        with: { name: CamaraLeme-apk, path: proj/app/build/outputs/apk/release/*.apk }
+        with: { name: CamaraLeme-apk, path: CamaraLeme.apk }
+      - name: Publicar para download direto
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: Câmara de Leme v1.0.${{ github.run_number }}
+          files: CamaraLeme.apk
+          make_latest: true
